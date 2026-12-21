@@ -18,8 +18,9 @@ document.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=icon(el.datase
 const main=document.querySelector('main');
 const key='sunrun-v1';
 const demoDates=['2026-12-14','2026-12-12','2026-12-10','2026-11-28','2026-11-20','2026-11-12','2026-10-25','2026-10-16'];
-function initial(){return {profile:{name:'校园跑者',campus:'校区',school:'校园运动',id:'示例学号'},records:demoDates.map((date,i)=>({date,time:'10:46',distance:[1.67,1.66,1.66,1.65,1.68,1.64,1.66,1.65][i],seconds:774,kcal:92,task:'阳光跑',demo:true})),requests:[]}}
+function initial(){return {profile:{name:'汪语桐',campus:'渝北校区',school:'重庆外语外事学院',id:''},records:demoDates.map((date,i)=>({date,time:['10:46:26','11:35:42','20:04:11'][i%3],distance:[1.67,1.66,1.66,1.65,1.68,1.64,1.66,1.65][i],seconds:774,kcal:92,task:'阳光跑',demo:true})),requests:[]}}
 let state;try{state=JSON.parse(localStorage.getItem(key))||initial()}catch{state=initial()}
+if(state.profile.name==='校园跑者'&&state.profile.school==='校园运动'){Object.assign(state.profile,{name:'汪语桐',school:'重庆外语外事学院',campus:'渝北校区',id:''});try{localStorage.setItem(key,JSON.stringify(state))}catch{}}
 function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch{toast('浏览器无法保存，请检查存储空间')}}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 let timer;function toast(s){let n=document.querySelector('#notice');n.textContent=s;clearTimeout(timer);timer=setTimeout(()=>n.textContent='',2800)}
@@ -40,7 +41,7 @@ function home(){
 const menus=[['cloud','云端成绩','records'],['list','本地记录','local'],['case','成绩申诉','appeal'],['case','免跑申请','exempt'],['user','跑步制证','certificate']];
 function rows(items){return `<div class="glass rows">${items.map(([i,t,p])=>`<a class="row" href="#${p}"><span class="ico">${icon(i)}</span>${t}<span class="arrow">${icon('arrow')}</span></a>`).join('')}</div>`}
 function me(){let p=state.profile;main.innerHTML=`<div class="stack"><section class="glass profile"><div class="avatar">${icon('cat')}</div><div><h1>${esc(p.name)}</h1><p class="sub">${esc(p.school)} ${esc(p.campus)}</p></div></section>${rows(menus)}${rows([['help','常见问题','faq'],['settings','基础设置','settings']])}<div class="version">V 1.0.0</div></div>`}
-function records(local=false){
+function oldRecords(local=false){
  let params=new URLSearchParams(location.search),month=params.get('month')||'',year=params.get('year')||'',task=params.get('task')||'';
  let all=state.records,months=[...new Set(all.map(r=>r.date.slice(0,7)))].sort().reverse(),years=[...new Set(all.map(r=>r.date.slice(0,4)))].sort().reverse();
  let rs=all.filter(r=>(!month||r.date.slice(0,7)===month)&&(!year||r.date.startsWith(year))&&(!task||r.task===task)).sort((a,b)=>b.date.localeCompare(a.date));
@@ -52,6 +53,45 @@ function records(local=false){
  <section class="glass metrics counts">${metric('<span class="green">'+rs.length+'</span>','已记录')}${metric('—','未完成')}${metric('30','达标要求（示例）')}</section>
  ${rs.length?rs.map(r=>`<article class="record"><div class="date">${esc(r.date)}</div><div class="glass record-card"><div class="record-head"><b>${esc(r.task)} <span class="muted">${esc(r.time)}</span></b><span class="tag">${r.demo?'示例':'本地'}</span></div><div class="record-distance">${num(r.distance)}<span class="unit">km</span></div><div class="record-foot"><span>◷ 用时 ${duration(r.seconds)}</span><span>消耗 ${Math.round(r.kcal)} kcal</span></div></div></article>`).join(''):'<div class="glass empty">暂无符合条件的记录</div>'}</div>`;
  main.querySelectorAll('[data-filter]').forEach(el=>el.onchange=()=>{let q=new URLSearchParams(location.search);el.value?q.set(el.dataset.filter,el.value):q.delete(el.dataset.filter);history.replaceState(null,'',location.pathname+(q.size?'?'+q:'')+location.hash);records(local)});
+}
+function term(date){let [y,m]=date.split('-').map(Number);if(m>=9)return (y)+'-'+(y+1)+'第一学期';if(m>=2)return (y-1)+'-'+y+'第二学期';return (y-1)+'-'+y+'第一学期'}
+const filterNames={month:'月份',term:'学期',task:'任务'};
+function taskLabel(t){return t==='阳光跑'?'渝北校区（阳光跑）':t}
+function records(local=false){
+ let q=new URLSearchParams(location.search), all=state.records;
+ let terms=[...new Set(all.map(r=>term(r.date)))].sort().reverse();
+ let selected={month:q.get('month')||'',term:q.get('term')||'',task:q.get('task')||''};
+ let months=[...new Set(all.map(r=>r.date.slice(0,7)))].sort();
+ let tasks=[...new Set(all.map(r=>r.task))];
+ let options={month:['',...months],term:['',...terms],task:['',...tasks]};
+ let label=(k,v)=>v?(k==='month'?v.replace('-','.'):k==='task'?taskLabel(v):v):'全部'+filterNames[k];
+ let rs=all.filter(r=>(!selected.month||r.date.startsWith(selected.month))&&(!selected.term||term(r.date)===selected.term)&&(!selected.task||r.task===selected.task)).sort((a,b)=>b.date.localeCompare(a.date));
+ let p=state.profile;
+ main.innerHTML=head(local?'本地记录':'云端成绩')+`<div class="stack results">
+ <div class="banner">${icon('sound')}<span>跑步结束后可在本地查看记录，示例成绩仅供界面展示。</span></div>
+ <div class="glass filters">${Object.keys(selected).map(k=>`<button class="filter-button" data-picker="${k}" aria-label="选择${filterNames[k]}"><span>${esc(k==='term'&&!selected[k]&&terms.length?terms[0]:label(k,selected[k]))}</span><i></i></button>`).join('')}</div>
+ <section class="glass summary"><div class="muted">公里数累计</div><div class="total">${num(sum(rs,'distance'))}<span class="unit">km</span></div><div class="identity"><b>${esc(p.name)}</b><span>${esc(p.campus)}</span></div></section>
+ <section class="glass metrics counts">${metric('<b class="green">'+rs.length+'</b>','已完成')}${metric('<b class="red">'+Math.max(0,30-rs.length)+'</b>','未完成')}${metric('30','达标要求')}</section>
+ ${rs.length?rs.map(r=>`<article class="record"><div class="date">${esc(r.date.slice(0,8))}<br>${esc(r.date.slice(8))}</div><div class="glass record-card">
+ <div class="record-head"><b>${esc(r.task)} <span class="muted">${esc(r.time)}</span></b><span class="tag">${r.demo?'示例':'本地'}</span></div>
+ <div class="record-distance">${num(r.distance)}<span class="unit">km</span></div>
+ <div class="record-foot"><span>${icon('clock')} 用时 ${duration(r.seconds)}</span><span>${icon('pin')} ${Math.round(r.kcal)} kcal</span></div></div></article>`).join(''):'<div class="glass empty">暂无符合条件的记录</div>'}</div>`;
+ main.querySelectorAll('[data-picker]').forEach(b=>b.onclick=()=>picker(b.dataset.picker,options[b.dataset.picker],selected[b.dataset.picker],label,local));
+}
+function picker(k,values,current,label,local){
+ let dialog=document.createElement('dialog');dialog.className='sheet';
+ dialog.innerHTML=`<div class="sheet-inner"><h2 class="sheet-title">选择${filterNames[k]}</h2><div class="wheel" role="group" aria-label="${filterNames[k]}">${values.map((v,i)=>`<button class="wheel-item" data-index="${i}">${esc(label(k,v))}</button>`).join('')}</div><div class="sheet-actions"><button data-cancel>取消</button><button data-confirm>确定</button></div></div>`;
+ document.body.append(dialog);
+ let wheel=dialog.querySelector('.wheel'),items=[...wheel.children],index=Math.max(0,values.indexOf(current));
+ function highlight(){items.forEach((el,i)=>{el.classList.toggle('chosen',i===index);el.setAttribute('aria-pressed',String(i===index))})}
+ function go(i){index=Math.max(0,Math.min(values.length-1,i));wheel.scrollTop=index*56;highlight()}
+ items.forEach((el,i)=>el.onclick=()=>go(i));
+ wheel.onscroll=()=>{index=Math.max(0,Math.min(values.length-1,Math.round(wheel.scrollTop/56)));highlight()};
+ dialog.querySelector('[data-cancel]').onclick=()=>dialog.close();
+ dialog.querySelector('[data-confirm]').onclick=()=>{let q=new URLSearchParams(location.search);values[index]?q.set(k,values[index]):q.delete(k);history.replaceState(null,'',location.pathname+(q.size?'?'+q:'')+location.hash);dialog.close();records(local)};
+ dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});
+ dialog.addEventListener('close',()=>dialog.remove(),{once:true});
+ dialog.showModal();go(index);
 }
 let session=null,watch=null,interval=null;
 function distance(a,b){let rad=x=>x*Math.PI/180,dlat=rad(b.latitude-a.latitude),dlon=rad(b.longitude-a.longitude),h=Math.sin(dlat/2)**2+Math.cos(rad(a.latitude))*Math.cos(rad(b.latitude))*Math.sin(dlon/2)**2;return 6371*2*Math.atan2(Math.sqrt(h),Math.sqrt(1-h))}
@@ -98,6 +138,7 @@ function faq(){main.innerHTML=head('常见问题')+`<section class="glass panel"
 function certificate(){let p=state.profile;main.innerHTML=head('跑步制证')+`<section class="glass panel"><h2>运动记录凭证</h2><p>${esc(p.name)} · ${esc(p.id)}</p><p>累计里程 ${num(sum(state.records,'distance'))} km</p><p>记录数量 ${state.records.length}</p><p class="sub">包含示例及本地记录，供个人查看。</p><button class="action" id="print">打印凭证</button></section>`;document.querySelector('#print').onclick=()=>window.print()}
 function render(){
  let page=location.hash.slice(1)||'home';
+ document.body.dataset.page=page;
  document.querySelectorAll('.nav a').forEach(a=>{if(a.dataset.page===(['home','run'].includes(page)?page:'me'))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  if(page==='home')home();else if(page==='run')run();else if(page==='me')me();else if(page==='records'||page==='local')records(page==='local');else if(page==='settings')settings();else if(page==='appeal'||page==='exempt')requestPage(page);else if(page==='faq')faq();else if(page==='certificate')certificate();else{location.hash='home';return}
  window.scrollTo(0,0);
