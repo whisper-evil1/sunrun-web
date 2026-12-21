@@ -17,9 +17,20 @@ function icon(name){return `<svg viewBox="0 0 24 24" aria-hidden="true">${icons[
 document.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon));
 const main=document.querySelector('main');
 const key='sunrun-v1';
-const demoDates=['2026-12-14','2026-12-12','2026-12-10','2026-11-28','2026-11-20','2026-11-12','2026-10-25','2026-10-16'];
-function initial(){return {profile:{name:'汪语桐',campus:'渝北校区',school:'重庆外语外事学院',id:''},records:demoDates.map((date,i)=>({date,time:['10:46:26','11:35:42','20:04:11'][i%3],distance:[1.67,1.66,1.66,1.65,1.68,1.64,1.66,1.65][i],seconds:774,kcal:92,task:'阳光跑',demo:true})),requests:[]}}
+function demoRecords(){
+ return Array.from({length:30},(_,i)=>{
+  let d=new Date(2026,11,14-i*2.5);
+  let time=['10:46:26','11:35:42','20:04:11'][i%3];
+  let seconds=[774,778,778,765,790,772][i%6];
+  let distance=i===0?1.67:i<3?1.66:i<17?1.65:1.64;
+  let [h,m,s]=time.split(':').map(Number),end=h*3600+m*60+s+seconds;
+  let endTime=[Math.floor(end/3600)%24,Math.floor(end/60)%60,end%60].map(v=>String(v).padStart(2,'0')).join(':');
+  return {date:localDate(d),time,endTime,distance,seconds,kcal:Math.round(distance*55),task:'阳光跑',demo:true};
+ });
+}
+function initial(){return {profile:{name:'汪语桐',campus:'渝北校区',school:'重庆外语外事学院',id:''},records:demoRecords(),demoVersion:2,requests:[]}}
 let state;try{state=JSON.parse(localStorage.getItem(key))||initial()}catch{state=initial()}
+if(!state.demoVersion){if(state.records.some(r=>r.demo))state.records=[...state.records.filter(r=>!r.demo),...demoRecords()];state.demoVersion=2;try{localStorage.setItem(key,JSON.stringify(state))}catch{}}
 if(state.profile.name==='校园跑者'&&state.profile.school==='校园运动'){Object.assign(state.profile,{name:'汪语桐',school:'重庆外语外事学院',campus:'渝北校区',id:''});try{localStorage.setItem(key,JSON.stringify(state))}catch{}}
 function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch{toast('浏览器无法保存，请检查存储空间')}}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -73,7 +84,7 @@ function records(local=false){
  <section class="glass summary"><div class="muted">公里数累计</div><div class="total">${num(sum(rs,'distance'))}<span class="unit">km</span></div><div class="identity"><b>${esc(p.name)}</b><span>${esc(p.campus)}</span></div></section>
  <section class="glass metrics counts">${metric('<b class="green">'+rs.length+'</b>','已完成')}${metric('<b class="red">'+Math.max(0,30-rs.length)+'</b>','未完成')}${metric('30','达标要求')}</section>
  ${rs.length?rs.map(r=>`<article class="record"><div class="date">${esc(r.date.slice(0,8))}<br>${esc(r.date.slice(8))}</div><div class="glass record-card">
- <div class="record-head"><b>${esc(r.task)} <span class="muted">${esc(r.time)}</span></b><span class="tag">${r.demo?'示例':'本地'}</span></div>
+ <div class="record-head"><b>${esc(r.task)} <span class="muted">${esc(r.time)}${r.endTime?'~'+esc(r.endTime):''}</span></b><span class="tag">${r.demo?'示例':'本地'}</span></div>
  <div class="record-distance">${num(r.distance)}<span class="unit">km</span></div>
  <div class="record-foot"><span>${icon('clock')} 用时 ${duration(r.seconds)}</span><span>${icon('pin')} ${Math.round(r.kcal)} kcal</span></div></div></article>`).join(''):'<div class="glass empty">暂无符合条件的记录</div>'}</div>`;
  main.querySelectorAll('[data-picker]').forEach(b=>b.onclick=()=>picker(b.dataset.picker,options[b.dataset.picker],selected[b.dataset.picker],label,local));
