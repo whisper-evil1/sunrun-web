@@ -8,6 +8,8 @@ const icons = {
  help:'<circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 5 2c-2 1-2 2-2 4M12 18h.1"/>',
  settings:'<path d="m10 3 4 0 1 3 3 1 3-1 2 4-2 2 0 3 2 2-2 4-3-1-3 1-1 2h-4l-1-3-3-1-3 1-2-4 2-2v-3L1 9l2-4 3 1 3-1z"/><circle cx="12" cy="12" r="3"/>',
  arrow:'<path d="m9 5 7 7-7 7"/>', back:'<path d="m15 5-7 7 7 7"/>',
+ send:'<path d="M21 3 3 10.7l7.6 2.7L13.3 21Z" fill="currentColor" stroke="none"/>',
+ target:'<circle cx="12" cy="12" r="7.4" stroke-width="2.2"/><circle cx="12" cy="12" r="2.7" fill="currentColor" stroke="none"/>',
  pin:'<path d="M20 9c0 6-8 13-8 13S4 15 4 9a8 8 0 1 1 16 0Z"/><circle cx="12" cy="9" r="2.5"/>',
  fire:'<path d="M12 2c2 6 8 8 8 14a8 8 0 0 1-16 0c0-5 4-8 5-11 0 5 3 6 3 6s2-4 0-9Z"/>',
  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 3"/>',
@@ -28,10 +30,11 @@ function demoRecords(){
   return {date:localDate(d),time,endTime,distance,seconds,kcal:Math.round(distance*55),task:'阳光跑',demo:true};
  });
 }
-function initial(){return {profile:{name:'汪语桐',campus:'渝北校区',school:'重庆外语外事学院',id:''},records:demoRecords(),demoVersion:4,requests:[]}}
+function initial(){return {profile:{name:'汪语桐',campus:'渝北校区',school:'重庆外语外事学院',id:'202513008178'},records:demoRecords(),demoVersion:4,requests:[]}}
 let state;try{state=JSON.parse(localStorage.getItem(key))||initial()}catch{state=initial()}
 if((state.demoVersion||0)<4){if(state.records.some(r=>r.demo))state.records=[...state.records.filter(r=>!r.demo),...demoRecords()];state.demoVersion=4;try{localStorage.setItem(key,JSON.stringify(state))}catch{}}
-if(state.profile.name==='校园跑者'&&state.profile.school==='校园运动'){Object.assign(state.profile,{name:'汪语桐',school:'重庆外语外事学院',campus:'渝北校区',id:''});try{localStorage.setItem(key,JSON.stringify(state))}catch{}}
+if(state.profile.name==='校园跑者'&&state.profile.school==='校园运动'){Object.assign(state.profile,{name:'汪语桐',school:'重庆外语外事学院',campus:'渝北校区',id:'202513008178'});try{localStorage.setItem(key,JSON.stringify(state))}catch{}}
+if(!state.profile.id){state.profile.id='202513008178';try{localStorage.setItem(key,JSON.stringify(state))}catch{}}
 function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch{toast('浏览器无法保存，请检查存储空间')}}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 let timer;function toast(s){let n=document.querySelector('#notice');n.textContent=s;clearTimeout(timer);timer=setTimeout(()=>n.textContent='',2800)}
@@ -40,7 +43,7 @@ function duration(s){s=Math.max(0,Math.floor(s));return [Math.floor(s/3600),Math
 function localDate(d){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
 function today(){return localDate(new Date())}
 function sum(rs,k){return rs.reduce((a,r)=>a+Number(r[k]||0),0)}
-function head(title){return `<div class="page-head"><a class="back" href="#me" aria-label="返回我的">${icon('back')}</a><h1>${title}</h1></div>`}
+function head(title,capsule){return `<div class="page-head"><a class="back${capsule?' plain':''}" href="#me" aria-label="返回我的">${icon('back')}</a><h1>${title}</h1>${capsule?`<div class="capsule" aria-hidden="true"><span>${icon('send')}</span><span>${icon('target')}</span></div>`:''}</div>`}
 function metric(value,label){return `<div><strong>${value}</strong><span>${label}</span></div>`}
 function home(){
  let rs=state.records,day=rs.filter(r=>r.date===today()),dist=sum(rs,'distance'),sec=sum(rs,'seconds'),pace=dist?Math.round(sec/dist):0;
@@ -67,26 +70,26 @@ function oldRecords(local=false){
 }
 function term(date){let [y,m]=date.split('-').map(Number);if(m>=9)return (y)+'-'+(y+1)+'第一学期';if(m>=2)return (y-1)+'-'+y+'第二学期';return (y-1)+'-'+y+'第一学期'}
 const filterNames={month:'月份',term:'学期',task:'任务'};
-function taskLabel(t){return t==='阳光跑'?'渝北校区（阳光跑）':t}
+function taskLabel(t){return t==='阳光跑'?'重外两江校区（26-27第一学期）':t}
 function records(local=false){
  let q=new URLSearchParams(location.search), all=state.records;
- let terms=[...new Set(all.map(r=>term(r.date)))].sort().reverse();
- let selected={month:q.get('month')||'',term:q.get('term')||'',task:q.get('task')||''};
+ let terms=[...new Set(['2025-2026第一学期','2025-2026第二学期',...all.map(r=>term(r.date))])].sort();
  let months=[...new Set(all.map(r=>r.date.slice(0,7)))].sort();
  let tasks=[...new Set(all.map(r=>r.task))];
  let options={month:['',...months],term:['',...terms],task:['',...tasks]};
+ let selected={};['month','term','task'].forEach(k=>{let v=q.get(k);selected[k]=v===null?(k==='term'?term(today()):k==='task'?(tasks[0]||''):''):(v==='all'?'':v)});
  let label=(k,v)=>v?(k==='month'?v.replace('-','.'):k==='task'?taskLabel(v):v):'全部'+filterNames[k];
  let rs=all.filter(r=>(!selected.month||r.date.startsWith(selected.month))&&(!selected.term||term(r.date)===selected.term)&&(!selected.task||r.task===selected.task)).sort((a,b)=>b.date.localeCompare(a.date));
  let p=state.profile;
- main.innerHTML=head(local?'本地记录':'云端成绩')+`<div class="stack results">
- <div class="banner">${icon('sound')}<span>跑步结束后可在本地查看记录，示例成绩仅供界面展示。</span></div>
- <div class="glass filters">${Object.keys(selected).map(k=>`<button class="filter-button" data-picker="${k}" aria-label="选择${filterNames[k]}"><span>${esc(k==='term'&&!selected[k]&&terms.length?terms[0]:label(k,selected[k]))}</span><i></i></button>`).join('')}</div>
- <section class="glass summary"><div class="muted">公里数累计</div><div class="total">${num(sum(rs,'distance'))}<span class="unit">km</span></div><div class="identity"><b>${esc(p.name)}</b><span>${esc(p.campus)}</span></div></section>
+ main.innerHTML=head(local?'本地记录':'云端成绩',true)+`<div class="stack results">
+ <div class="banner">${icon('sound')}<span>跑步结束后成绩计算需0-5分钟左右，如无成绩请稍后查看。</span></div>
+ <div class="glass filters">${Object.keys(selected).map(k=>`<button class="filter-button" data-picker="${k}" aria-label="选择${filterNames[k]}"><span>${esc(label(k,selected[k]))}</span><i></i></button>`).join('')}</div>
+ <section class="glass summary"><div class="muted">公里数累计</div><div class="sum-row"><div class="total">${num(sum(rs,'distance'))}<span class="unit">km</span></div><div class="identity"><b>${esc(p.name)}</b><span>${esc(p.campus)}</span>${p.id?`<i>${esc(p.id)}</i>`:''}</div></div></section>
  <section class="glass metrics counts">${metric('<b class="green">'+rs.length+'</b>','已完成')}${metric('<b class="red">'+Math.max(0,30-rs.length)+'</b>','未完成')}${metric('30','达标要求')}</section>
  ${rs.length?rs.map(r=>`<article class="record"><div class="date">${esc(r.date.slice(0,8))}<br>${esc(r.date.slice(8))}</div><div class="glass record-card">
- <div class="record-head"><b>${esc(r.task)} <span class="muted">${esc(r.time)}${r.endTime?'~'+esc(r.endTime):''}</span></b><span class="tag">${r.demo?'示例':'本地'}</span></div>
+ <div class="record-head"><b>${esc(r.task)} <span class="muted">${esc(r.time)}${r.endTime?'~'+esc(r.endTime):''}</span></b><span class="tag">有效</span></div>
  <div class="record-distance">${num(r.distance)}<span class="unit">km</span></div>
- <div class="record-foot"><span>${icon('clock')} 用时 ${duration(r.seconds)}</span><span>${icon('pin')} ${Math.round(r.kcal)} kcal</span></div></div></article>`).join(''):'<div class="glass empty">暂无符合条件的记录</div>'}</div>`;
+ <div class="record-foot"><span>${icon('clock')} 用时 ${duration(r.seconds)}</span><span>${icon('pin')} 拟合度 ${(r.fit??1).toFixed(2)}</span></div></div></article>`).join(''):'<div class="glass empty">暂无符合条件的记录</div>'}</div>`;
  main.querySelectorAll('[data-picker]').forEach(b=>b.onclick=()=>picker(b.dataset.picker,options[b.dataset.picker],selected[b.dataset.picker],label,local));
 }
 function picker(k,values,current,label,local){
@@ -99,7 +102,7 @@ function picker(k,values,current,label,local){
  items.forEach((el,i)=>el.onclick=()=>go(i));
  wheel.onscroll=()=>{index=Math.max(0,Math.min(values.length-1,Math.round(wheel.scrollTop/56)));highlight()};
  dialog.querySelector('[data-cancel]').onclick=()=>dialog.close();
- dialog.querySelector('[data-confirm]').onclick=()=>{let q=new URLSearchParams(location.search);values[index]?q.set(k,values[index]):q.delete(k);history.replaceState(null,'',location.pathname+(q.size?'?'+q:'')+location.hash);dialog.close();records(local)};
+ dialog.querySelector('[data-confirm]').onclick=()=>{let q=new URLSearchParams(location.search);q.set(k,values[index]||'all');history.replaceState(null,'',location.pathname+(q.size?'?'+q:'')+location.hash);dialog.close();records(local)};
  dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});
  dialog.addEventListener('close',()=>dialog.remove(),{once:true});
  dialog.showModal();go(index);
