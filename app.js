@@ -22,15 +22,15 @@ function demoRecords(){
   let d=new Date(2026,11,14-i*2.5);
   let time=['10:46:26','11:35:42','20:04:11'][i%3];
   let seconds=[774,778,778,765,790,772][i%6];
-  let distance=i===0?1.67:i<3?1.66:i<17?1.65:1.64;
+  let distance=i===0?1.67:i<3?1.66:i<13?1.67:1.66;
   let [h,m,s]=time.split(':').map(Number),end=h*3600+m*60+s+seconds;
   let endTime=[Math.floor(end/3600)%24,Math.floor(end/60)%60,end%60].map(v=>String(v).padStart(2,'0')).join(':');
   return {date:localDate(d),time,endTime,distance,seconds,kcal:Math.round(distance*55),task:'阳光跑',demo:true};
  });
 }
-function initial(){return {profile:{name:'汪语桐',campus:'渝北校区',school:'重庆外语外事学院',id:''},records:demoRecords(),demoVersion:2,requests:[]}}
+function initial(){return {profile:{name:'汪语桐',campus:'渝北校区',school:'重庆外语外事学院',id:''},records:demoRecords(),demoVersion:3,requests:[]}}
 let state;try{state=JSON.parse(localStorage.getItem(key))||initial()}catch{state=initial()}
-if(!state.demoVersion){if(state.records.some(r=>r.demo))state.records=[...state.records.filter(r=>!r.demo),...demoRecords()];state.demoVersion=2;try{localStorage.setItem(key,JSON.stringify(state))}catch{}}
+if((state.demoVersion||0)<3){if(state.records.some(r=>r.demo))state.records=[...state.records.filter(r=>!r.demo),...demoRecords()];state.demoVersion=3;try{localStorage.setItem(key,JSON.stringify(state))}catch{}}
 if(state.profile.name==='校园跑者'&&state.profile.school==='校园运动'){Object.assign(state.profile,{name:'汪语桐',school:'重庆外语外事学院',campus:'渝北校区',id:''});try{localStorage.setItem(key,JSON.stringify(state))}catch{}}
 function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch{toast('浏览器无法保存，请检查存储空间')}}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
