@@ -110,3 +110,42 @@
  .sum-row .total{font-size:44px}
  .summary .identity{flex:0 1 auto}
 }
+/* 跑步页 - 校园运动界面 */
+body[data-page=run] .top{display:none}
+body[data-page=run] .shell{max-width:430px;padding:0 0 92px}
+body[data-page=run] main{padding:0;min-height:100vh;background:url("map.svg") center top/cover no-repeat}
+.run-topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 14px 10px}
+.run-capsule{display:flex;align-items:center;gap:6px;background:#ffffffdf;border:1px solid #fff;border-radius:22px;padding:7px 12px;font-size:12px;color:#5a6573;box-shadow:0 2px 10px #6a86a324;min-width:0;white-space:nowrap;overflow:hidden}
+.run-capsule b,.run-capsule span{overflow:hidden;text-overflow:ellipsis}
+.run-capsule b{color:#1f2733;font-size:13px}
+.run-capsule .run-id{font-size:11px;color:#8b95a2}
+.run-capsule i{width:8px;height:8px;border-radius:50%;background:#3ec96a;flex:none;margin-left:2px}
+.run-tools{display:flex;gap:8px;flex:none}
+.run-tools span{width:34px;height:34px;border-radius:50%;background:#ffffffdf;display:grid;place-items:center;box-shadow:0 2px 10px #6a86a324}
+.run-tools svg{width:18px;height:18px;color:#5b6878}
+.run-card{margin:6px 14px 0;border-radius:20px;overflow:hidden;background:#fff;box-shadow:0 12px 32px #4a6a9e26}
+.run-card-head{background:linear-gradient(90deg,#8b7cf5,#3b8bff);color:#fff;text-align:center;font-weight:700;font-size:15px;padding:11px 0;letter-spacing:.04em}
+.run-body{padding:20px 18px 18px}
+.run-timer{text-align:center;font-size:48px;font-weight:750;letter-spacing:-.03em;line-height:1.1;color:#1a1f26}
+.run-metrics{display:grid;grid-template-columns:repeat(3,1fr);margin-top:22px;text-align:center}
+.run-metrics>div{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:12px;color:#8a95a3}
+.run-ico{display:grid;place-items:center;width:30px;height:30px;color:#2b8cff}
+.run-ico svg{width:28px;height:28px}
+.run-values{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;margin-top:6px;font-size:22px;font-weight:700;color:#1a1f26;letter-spacing:-.02em}
+.run-values>div{white-space:nowrap}
+.run-task{display:flex;align-items:center;gap:8px;margin-top:20px;padding:14px 0 12px;border-top:1px solid #eef1f5;font-size:14px;font-weight:650;color:#1f2733;cursor:pointer}
+.run-task b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.run-task .run-ico{width:24px;height:24px;flex:none}
+.run-task .run-ico svg{width:22px;height:22px;color:#1a84ff}
+.run-up svg{width:18px;height:18px;color:#8b95a2}
+.run-details{padding:2px 0 4px 32px;display:grid;gap:10px;font-size:13px;color:#687484}
+.run-details.collapsed{display:none}
+.run-details>div{display:flex;gap:6px}
+.run-details b{font-weight:600;color:#2d3642}
+.manual-wrap{margin-top:14px;border-top:1px solid #eef1f5;padding-top:10px;font-size:13px;color:#8a95a3}
+.manual-wrap summary{cursor:pointer;color:#8a95a3;font-size:12px}
+.manual-wrap .form{margin-top:12px}
+.run-fab{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);width:96px;height:96px;border:0;border-radius:50%;background:linear-gradient(145deg,#2bb8e8,#30d2a4);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 10px 26px #1fa9c766;z-index:4;font-size:14px;font-weight:650}
+.run-fab svg{width:32px;height:32px;color:#fff}
+.run-fab:hover{filter:brightness(1.04)}
+.run-gps{text-align:center;color:#5c6b7a;font-size:12px;margin:212px 0 0;text-shadow:0 1px 3px #fff}

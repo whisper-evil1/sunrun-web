@@ -13,7 +13,19 @@ const icons = {
  pin:'<path d="M20 9c0 6-8 13-8 13S4 15 4 9a8 8 0 1 1 16 0Z"/><circle cx="12" cy="9" r="2.5"/>',
  fire:'<path d="M12 2c2 6 8 8 8 14a8 8 0 0 1-16 0c0-5 4-8 5-11 0 5 3 6 3 6s2-4 0-9Z"/>',
  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 3"/>',
- sound:'<path d="M3 9h4l5-5v16l-5-5H3zM16 8q5 4 0 8M19 5q8 7 0 14"/>'
+ sound:'<path d="M3 9h4l5-5v16l-5-5H3zM16 8q5 4 0 8M19 5q8 7 0 14"/>',
+ cloudFill:'<path fill="currentColor" stroke="none" d="M6.5 19a4.5 4.5 0 0 1-.6-8.96 6.8 6.8 0 0 1 12.8-.9A4.7 4.7 0 0 1 18 19Z"/><path stroke="#fff" stroke-width="2" d="m9 13.6 2.2 2.2 4.4-4.6"/>',
+ listFill:'<rect x="5" y="4" width="14" height="17" rx="2.5" fill="currentColor" stroke="none"/><rect x="9" y="2.5" width="6" height="3.2" rx="1" fill="currentColor" stroke="none"/><path stroke="#fff" stroke-width="1.6" d="M8.5 10.5h7M8.5 14h7M8.5 17.5h4.5"/>',
+ caseFill:'<path fill="currentColor" stroke="none" d="M14.5 4.2 19.8 9.5l-2.3 2.3-5.3-5.3z"/><path fill="currentColor" stroke="none" d="m9.8 9 2.2 2.2-5.6 5.6-2.2-2.2z"/><path fill="currentColor" stroke="none" d="M3 18.5h13v1.8H3zM5 21h9v1.2H5z"/>',
+ userFill:'<circle cx="12" cy="12" r="9" fill="currentColor" stroke="none"/><circle cx="12" cy="9.2" r="2.6" fill="#fff" stroke="none"/><path fill="#fff" stroke="none" d="M7.2 17.6c.5-2.6 2.3-4 4.8-4s4.3 1.4 4.8 4a6.9 6.9 0 0 1-9.6 0Z"/>',
+ helpFill:'<circle cx="12" cy="12" r="9" fill="currentColor" stroke="none"/><path stroke="#fff" stroke-width="2" d="M9.5 9.3a2.6 2.6 0 1 1 4.4 1.9c-1.1.9-1.9 1.4-1.9 2.8"/><circle cx="12" cy="17" r="1" fill="#fff" stroke="none"/>',
+ settingsFill:'<path fill="currentColor" stroke="none" d="M19.4 13.5a7.6 7.6 0 0 0 0-3l1.8-1.4-1.8-3.1-2.2.9a7.5 7.5 0 0 0-2.6-1.5L14.2 3H9.8l-.4 2.4a7.5 7.5 0 0 0-2.6 1.5l-2.2-.9L2.8 9.1l1.8 1.4a7.6 7.6 0 0 0 0 3l-1.8 1.4 1.8 3.1 2.2-.9a7.5 7.5 0 0 0 2.6 1.5l.4 2.4h4.4l.4-2.4a7.5 7.5 0 0 0 2.6-1.5l2.2.9 1.8-3.1z"/><circle cx="12" cy="12" r="3.1" fill="#fff" stroke="none"/>',
+ routeFill:'<path fill="currentColor" stroke="none" d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7Z"/><circle cx="12" cy="9" r="2.8" fill="#fff" stroke="none"/>',
+ gauge:'<circle cx="12" cy="13" r="8.5" fill="currentColor" stroke="none"/><path stroke="#fff" stroke-width="1.6" d="M6.3 14a5.7 5.7 0 0 1 11.4 0"/><path stroke="#fff" stroke-width="1.8" d="M12 13 15.5 9"/><circle cx="12" cy="13" r="1.4" fill="#fff" stroke="none"/>',
+ fit:'<rect x="2.5" y="4" width="19" height="16" rx="3" fill="currentColor" stroke="none"/><path stroke="#fff" stroke-width="1.6" d="m6.5 15 3-4 3 2 4-5"/><circle cx="16.5" cy="8" r="1.2" fill="#fff" stroke="none"/>',
+ bookFill:'<path fill="currentColor" stroke="none" d="M6 3h10a2 2 0 0 1 2 2v16l-7-4-7 4V5a2 2 0 0 1 2-2Z"/><path stroke="#fff" stroke-width="1.4" d="M9 8h6M9 11h4"/>',
+ up:'<path d="m6 14 6-6 6 6"/>',
+ runnerBig:'<circle cx="15.5" cy="4" r="2.2" fill="currentColor" stroke="none"/><path fill="currentColor" stroke="none" d="M13.8 7.2 9 9l-2.6 3.4 1.7 1.3L9 11.5l2.6-.6-1.8 4.3-3.6 2.2 1.1 1.7 4.4-2.6 2.2-4.6 2.4 2.2 1.2 5 2-.5-1.3-5.6-3-3.2 1.8-3.6-1.2-1z"/>'
 };
 function icon(name){return `<svg viewBox="0 0 24 24" aria-hidden="true">${icons[name]||''}</svg>`}
 document.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon));
@@ -52,9 +64,9 @@ function home(){
  <section class="glass hero"><h2 class="section-title">${icon('run')}阳光跑</h2><div class="distance">${num(dist)}<span class="unit">km</span></div><div class="metrics">${metric(duration(sec),'累计用时')}${metric(dist?Math.floor(pace/60)+':'+String(pace%60).padStart(2,'0'):'—','平均配速 / km')}${metric(Math.round(sum(rs,'kcal')),'累计消耗 / kcal')}</div>
  <div class="actions"><a class="action primary" href="#run">开始跑步</a><a class="action" href="#records">查看成绩</a></div></section>`;
 }
-const menus=[['cloud','云端成绩','records'],['list','本地记录','local'],['case','成绩申诉','appeal'],['case','免跑申请','exempt'],['user','跑步制证','certificate']];
+const menus=[['cloudFill','云端成绩','records'],['listFill','本地记录','local'],['caseFill','成绩申诉','appeal'],['caseFill','免跑申请','exempt'],['userFill','跑步制证','certificate']];
 function rows(items){return `<div class="glass rows">${items.map(([i,t,p])=>`<a class="row" href="#${p}"><span class="ico">${icon(i)}</span>${t}<span class="arrow">${icon('arrow')}</span></a>`).join('')}</div>`}
-function me(){let p=state.profile;main.innerHTML=`<div class="stack"><section class="glass profile"><div class="avatar">${icon('cat')}</div><div><h1>${esc(p.name)}</h1><p class="sub">${esc(p.school)} ${esc(p.campus)}</p></div></section>${rows(menus)}${rows([['help','常见问题','faq'],['settings','基础设置','settings']])}<div class="version">V 1.0.0</div></div>`}
+function me(){let p=state.profile;main.innerHTML=`<div class="stack"><section class="glass profile"><div class="avatar"><img src="avatar.png" alt="" style="width:100%;height:100%;border-radius:50%;display:block"></div><div><h1>${esc(p.name)}</h1><p class="sub">${esc(p.school)} ${esc(p.campus)}</p></div></section>${rows(menus)}${rows([['helpFill','常见问题','faq'],['settingsFill','基础设置','settings']])}<div class="version">V 1.0.0</div></div>`}
 function oldRecords(local=false){
  let params=new URLSearchParams(location.search),month=params.get('month')||'',year=params.get('year')||'',task=params.get('task')||'';
  let all=state.records,months=[...new Set(all.map(r=>r.date.slice(0,7)))].sort().reverse(),years=[...new Set(all.map(r=>r.date.slice(0,4)))].sort().reverse();
@@ -110,14 +122,26 @@ function picker(k,values,current,label,local){
 let session=null,watch=null,interval=null;
 function distance(a,b){let rad=x=>x*Math.PI/180,dlat=rad(b.latitude-a.latitude),dlon=rad(b.longitude-a.longitude),h=Math.sin(dlat/2)**2+Math.cos(rad(a.latitude))*Math.cos(rad(b.latitude))*Math.sin(dlon/2)**2;return 6371*2*Math.atan2(Math.sqrt(h),Math.sqrt(1-h))}
 function run(){
- main.innerHTML=`<div class="intro"><h1>跑步</h1><p class="sub">记录你的校园运动</p></div><section class="glass panel"><h2 class="section-title">${icon('run')}阳光跑</h2><div class="distance" id="run-distance">${num(session?.km||0)}<span class="unit">km</span></div><div class="metrics">${metric('<span id="elapsed">'+duration(session?(Date.now()-session.start)/1000:0)+'</span>','运动用时')}</div><div class="actions"><button class="action primary" id="toggle">${session?'结束并保存':'开始定位跑步'}</button></div><p class="sub">定位需要浏览器授权及安全连接。运动时请保持页面开启。</p><p id="gps-status" class="sub" role="status"></p></section>
- <section class="glass panel" style="margin-top:16px"><h2>手动记录</h2><form class="form" id="manual"><label>日期<input name="date" type="date" value="${today()}" required></label><label>距离（km）<input name="km" type="number" min="0.01" max="500" step="0.01" required></label><label>用时（分钟）<input name="minutes" type="number" min="0.1" max="10000" step="0.1" required></label><button class="action" type="submit">保存本地记录</button></form></section>`;
+ let p=state.profile,km=session?session.km:0,sec=session?(Date.now()-session.start)/1000:0;
+ main.innerHTML=`<div class="run-topbar"><div class="run-capsule"><b>${esc(p.name)}</b><span>${esc(p.campus)}</span><span class="run-id">${esc(p.id)}</span><i></i></div><div class="run-tools"><span>${icon('send')}</span><span>${icon('target')}</span></div></div>
+ <section class="run-card"><div class="run-card-head">阳光跑</div><div class="run-body">
+ <div class="run-timer" id="run-timer">${duration(sec)}</div>
+ <div class="run-metrics"><div><span class="run-ico">${icon('routeFill')}</span><span>里程KM</span></div><div><span class="run-ico">${icon('gauge')}</span><span>配速</span></div><div><span class="run-ico">${icon('fit')}</span><span>拟合度</span></div></div>
+ <div class="run-values"><div id="run-km">${num(km)}/1.60</div><div id="run-pace">${paceText(km,sec)}</div><div id="run-fit">0</div></div>
+ <div class="run-task" id="run-task-toggle"><span class="run-ico">${icon('bookFill')}</span><b>重外两江校区（26-27第一学期）- 1.60KM</b><span class="run-up">${icon('up')}</span></div>
+ <div class="run-details" id="run-details"><div><span>公里数：</span><b>1.60KM</b></div><div><span>要求配速：</span><b>2'30" ~ 10'38"</b></div><div><span>拟合度：</span><b>0.90</b></div><div><span>开放时段：</span><b>06:30 ~ 22:00</b></div><div><span>有效期：</span><b>2026-09-01 ~ 2026-12-31</b></div></div>
+ <details class="manual-wrap"><summary>手动补录</summary><form class="form" id="manual"><label>日期<input name="date" type="date" value="${today()}" required></label><label>距离（km）<input name="km" type="number" min="0.01" max="500" step="0.01" required></label><label>用时（分钟）<input name="minutes" type="number" min="0.1" max="10000" step="0.1" required></label><button class="action" type="submit">保存本地记录</button></form></details>
+ </div></section>
+ <button class="run-fab" id="toggle">${icon('runnerBig')}<span>${session?'结束并保存':'开始跑步'}</span></button>
+ <p id="gps-status" class="run-gps" role="status"></p>`;
  document.querySelector('#toggle').onclick=toggle;
+ document.querySelector('#run-task-toggle').onclick=()=>document.querySelector('#run-details').classList.toggle('collapsed');
  document.querySelector('#manual').onsubmit=e=>{e.preventDefault();let f=new FormData(e.target);addRecord(f.get('date'),Number(f.get('km')),Number(f.get('minutes'))*60);e.target.reset();toast('已保存本地记录')};
  if(session)tick();
 }
 function addRecord(date,km,seconds){state.records.unshift({date,time:new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit',hour12:false}),distance:km,seconds:Math.round(seconds),kcal:Math.round(km*55),task:'阳光跑'});save()}
-function tick(){let el=document.querySelector('#elapsed');if(el&&session)el.textContent=duration((Date.now()-session.start)/1000);let d=document.querySelector('#run-distance');if(d&&session)d.innerHTML=num(session.km)+'<span class="unit">km</span>'}
+function paceText(km,sec){if(!(km>0.01))return "0'00\"";let p=sec/km;return Math.floor(p/60)+"'"+String(Math.floor(p%60)).padStart(2,'0')+'"'}
+function tick(){let el=document.querySelector('#run-timer');if(el&&session)el.textContent=duration((Date.now()-session.start)/1000);let d=document.querySelector('#run-km');if(d&&session){let km=session.km,sec=(Date.now()-session.start)/1000;d.textContent=num(km)+'/1.60';let p=document.querySelector('#run-pace');if(p)p.textContent=paceText(km,sec)}}
 function toggle(){
  if(session){let s=session;if(watch!==null)navigator.geolocation.clearWatch(watch);clearInterval(interval);session=null;watch=null;if(s.km>=0.01){addRecord(localDate(new Date(s.start)),s.km,(Date.now()-s.start)/1000);toast('跑步记录已保存')}else toast('距离不足 0.01 km，未保存');run();return}
  if(!navigator.geolocation){toast('浏览器不支持定位');return}

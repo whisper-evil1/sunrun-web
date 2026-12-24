@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 820" preserveAspectRatio="xMidYMid slice">
+  <rect width="400" height="820" fill="#eaf3d9"/>
+  <path d="M0 0h400v210H0z" fill="#e4eed2"/>
+  <path d="M0 430 400 380v190L0 650z" fill="#e6f1d5"/>
+  <g fill="#f5e1cd" stroke="#e6c9a8" stroke-width="1">
+    <rect x="292" y="12" width="52" height="34" rx="3"/>
+    <rect x="352" y="60" width="44" height="60" rx="3"/>
+    <rect x="296" y="205" width="96" height="52" rx="3"/>
+    <rect x="252" y="470" width="66" height="92" rx="3"/>
+    <rect x="320" y="470" width="66" height="92" rx="3"/>
+  </g>
+  <g fill="#f0d6c2" stroke="#e2ba9d" stroke-width="1">
+    <rect x="262" y="485" width="24" height="24" rx="2"/>
+    <rect x="296" y="485" width="24" height="24" rx="2"/>
+    <rect x="330" y="485" width="24" height="24" rx="2"/>
+    <rect x="262" y="525" width="24" height="24" rx="2"/>
+    <rect x="296" y="525" width="24" height="24" rx="2"/>
+    <rect x="330" y="525" width="24" height="24" rx="2"/>
+  </g>
+  <g stroke="#ffffff" stroke-linecap="round" fill="none">
+    <path d="M-20 132 420 96" stroke-width="18"/>
+    <path d="M-20 346 420 316" stroke-width="14"/>
+    <path d="M220 -10 242 830" stroke-width="14"/>
+    <path d="M-20 610 420 560" stroke-width="20"/>
+    <path d="M320 -10 338 830" stroke-width="10"/>
+  </g>
+  <path d="M226 -10 248 830" stroke="#f6b183" stroke-width="6" fill="none" opacity=".85"/>
+  <path d="M-20 622 420 572" stroke="#d9dde0" stroke-width="34" fill="none"/>
+  <path d="M-20 622 420 572" stroke="#f7f8f6" stroke-width="26" fill="none"/>
+  <path d="M-30 808 430 650" stroke="#d8dce0" stroke-width="52" fill="none"/>
+  <path d="M-30 808 430 650" stroke="#f2f3f0" stroke-width="44" fill="none"/>
+  <path d="M-30 808 430 650" stroke="#e2a46d" stroke-width="3" stroke-dasharray="10 8" fill="none" opacity=".6"/>
+  <g font-family="system-ui,-apple-system,PingFang SC,Microsoft YaHei,sans-serif" font-size="11" fill="#9aa7a2">
+    <text x="36" y="168">4号宿舍</text>
+    <text x="304" y="168">教学楼</text>
+    <text x="42" y="452">操场</text>
+    <text x="278" y="586">羽毛球场</text>
+    <text x="178" y="742" transform="rotate(-19 178 742)" fill="#8e959c" font-size="13" letter-spacing="2">盛兴大道</text>
+    <text x="112" y="786" fill="#fff" font-size="10">G319</text>
+  </g>
+  <g>
+    <circle cx="336" cy="640" r="15" fill="#3a9bfd"/>
+    <circle cx="336" cy="640" r="6" fill="#fff"/>
+    <circle cx="350" cy="682" r="19" fill="#eaf4ff" stroke="#bcdcff"/>
+    <path d="m347 687 3-9 3 9-3-2z" fill="#3a9bfd"/>
+  </g>
+</svg>
