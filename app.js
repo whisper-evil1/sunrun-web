@@ -25,7 +25,11 @@ const icons = {
  fit:'<rect x="2.5" y="4" width="19" height="16" rx="3" fill="currentColor" stroke="none"/><path stroke="#fff" stroke-width="1.6" d="m6.5 15 3-4 3 2 4-5"/><circle cx="16.5" cy="8" r="1.2" fill="#fff" stroke="none"/>',
  bookFill:'<path fill="currentColor" stroke="none" d="M6 3h10a2 2 0 0 1 2 2v16l-7-4-7 4V5a2 2 0 0 1 2-2Z"/><path stroke="#fff" stroke-width="1.4" d="M9 8h6M9 11h4"/>',
  up:'<path d="m6 14 6-6 6 6"/>',
- runnerBig:'<circle cx="15.5" cy="4" r="2.2" fill="currentColor" stroke="none"/><path fill="currentColor" stroke="none" d="M13.8 7.2 9 9l-2.6 3.4 1.7 1.3L9 11.5l2.6-.6-1.8 4.3-3.6 2.2 1.1 1.7 4.4-2.6 2.2-4.6 2.4 2.2 1.2 5 2-.5-1.3-5.6-3-3.2 1.8-3.6-1.2-1z"/>'
+ runnerBig:'<circle cx="15.5" cy="4" r="2.2" fill="currentColor" stroke="none"/><path fill="currentColor" stroke="none" d="M13.8 7.2 9 9l-2.6 3.4 1.7 1.3L9 11.5l2.6-.6-1.8 4.3-3.6 2.2 1.1 1.7 4.4-2.6 2.2-4.6 2.4 2.2 1.2 5 2-.5-1.3-5.6-3-3.2 1.8-3.6-1.2-1z"/>',
+ userSolid:'<rect x="7.6" y="3.4" width="8.8" height="9.4" rx="4.2" fill="currentColor" stroke="none"/><path fill="currentColor" stroke="none" d="M3.8 21c0-4.9 3.6-7.6 8.2-7.6s8.2 2.7 8.2 7.6Z"/>',
+ routePin:'<path fill="currentColor" stroke="none" d="M11 2.5a6 6 0 0 0-6 6c0 4.4 6 11.5 6 11.5s6-7.1 6-11.5a6 6 0 0 0-6-6Z"/><circle cx="11" cy="8.5" r="2.3" fill="#fff" stroke="none"/><path fill="currentColor" stroke="none" d="m16.5 14.5 5 2-2.6 1.2L17.6 20z"/>',
+ sat:'<g fill="currentColor" stroke="none"><rect x="9.4" y="8.6" width="5.2" height="6.8" rx="1.6" transform="rotate(45 12 12)"/><rect x="3" y="2" width="6" height="4.4" rx="1" transform="rotate(45 6 4.2)"/><rect x="15" y="17.6" width="6" height="4.4" rx="1" transform="rotate(45 18 19.8)"/></g>',
+ lock:'<rect x="4.5" y="10" width="15" height="11" rx="2.6" fill="currentColor" stroke="none"/><path stroke="currentColor" stroke-width="2.2" d="M8 10V7.2a4 4 0 0 1 8 0V10"/><circle cx="12" cy="15.4" r="1.8" fill="#fff" stroke="none"/>'
 };
 function icon(name){return `<svg viewBox="0 0 24 24" aria-hidden="true">${icons[name]||''}</svg>`}
 document.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon));
@@ -42,11 +46,12 @@ function demoRecords(){
   return {date:localDate(d),time,endTime,distance,seconds,kcal:Math.round(distance*55),task:'阳光跑',demo:true};
  });
 }
-function initial(){return {profile:{name:'汪语桐',campus:'渝北校区',school:'重庆外语外事学院',id:'202513008178'},records:demoRecords(),demoVersion:4,requests:[]}}
+function initial(){return {profile:{name:'喻仁欢',campus:'渝北校区',school:'重庆外语外事学院',id:'202513008178'},records:demoRecords(),demoVersion:4,requests:[]}}
 let state;try{state=JSON.parse(localStorage.getItem(key))||initial()}catch{state=initial()}
 if((state.demoVersion||0)<4){if(state.records.some(r=>r.demo))state.records=[...state.records.filter(r=>!r.demo),...demoRecords()];state.demoVersion=4;try{localStorage.setItem(key,JSON.stringify(state))}catch{}}
-if(state.profile.name==='校园跑者'&&state.profile.school==='校园运动'){Object.assign(state.profile,{name:'汪语桐',school:'重庆外语外事学院',campus:'渝北校区',id:'202513008178'});try{localStorage.setItem(key,JSON.stringify(state))}catch{}}
+if(state.profile.name==='校园跑者'&&state.profile.school==='校园运动'){Object.assign(state.profile,{name:'喻仁欢',school:'重庆外语外事学院',campus:'渝北校区',id:'202513008178'});try{localStorage.setItem(key,JSON.stringify(state))}catch{}}
 if(!state.profile.id){state.profile.id='202513008178';try{localStorage.setItem(key,JSON.stringify(state))}catch{}}
+if(state.profile.name==='汪语桐'){state.profile.name='喻仁欢';try{localStorage.setItem(key,JSON.stringify(state))}catch{}}
 function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch{toast('浏览器无法保存，请检查存储空间')}}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 let timer;function toast(s){let n=document.querySelector('#notice');n.textContent=s;clearTimeout(timer);timer=setTimeout(()=>n.textContent='',2800)}
@@ -123,7 +128,7 @@ let session=null,watch=null,interval=null;
 function distance(a,b){let rad=x=>x*Math.PI/180,dlat=rad(b.latitude-a.latitude),dlon=rad(b.longitude-a.longitude),h=Math.sin(dlat/2)**2+Math.cos(rad(a.latitude))*Math.cos(rad(b.latitude))*Math.sin(dlon/2)**2;return 6371*2*Math.atan2(Math.sqrt(h),Math.sqrt(1-h))}
 function run(){
  let p=state.profile,km=session?session.km:0,sec=session?(Date.now()-session.start)/1000:0;
- main.innerHTML=`<div class="run-topbar"><div class="run-capsule"><b>${esc(p.name)}</b><span>${esc(p.campus)}</span><span class="run-id">${esc(p.id)}</span><i></i></div><div class="run-tools"><span>${icon('send')}</span><span>${icon('target')}</span></div></div>
+ main.innerHTML=`<div class="run-topbar"><div class="run-capsule"><b>${esc(p.name)}</b><span>${esc(p.campus)}</span><span class="run-id">${esc(p.id)}</span><i></i></div><div class="run-tools"><span>${icon('target')}</span></div></div>
  <section class="run-card"><div class="run-card-head">阳光跑</div><div class="run-body">
  <div class="run-timer" id="run-timer">${duration(sec)}</div>
  <div class="run-metrics"><div><span class="run-ico">${icon('routeFill')}</span><span>里程KM</span></div><div><span class="run-ico">${icon('gauge')}</span><span>配速</span></div><div><span class="run-ico">${icon('fit')}</span><span>拟合度</span></div></div>
@@ -132,10 +137,12 @@ function run(){
  <div class="run-details" id="run-details"><div><span>公里数：</span><b>1.60KM</b></div><div><span>要求配速：</span><b>2'30" ~ 10'38"</b></div><div><span>拟合度：</span><b>0.90</b></div><div><span>开放时段：</span><b>06:30 ~ 22:00</b></div><div><span>有效期：</span><b>2026-09-01 ~ 2026-12-31</b></div></div>
  <details class="manual-wrap"><summary>手动补录</summary><form class="form" id="manual"><label>日期<input name="date" type="date" value="${today()}" required></label><label>距离（km）<input name="km" type="number" min="0.01" max="500" step="0.01" required></label><label>用时（分钟）<input name="minutes" type="number" min="0.1" max="10000" step="0.1" required></label><button class="action" type="submit">保存本地记录</button></form></details>
  </div></section>
+ <div class="run-side"><button type="button" data-side="route"><span>${icon('routePin')}</span>路线</button><button type="button" data-side="sat"><span>${icon('sat')}</span>卫星地图</button><button type="button" data-side="lock"><span>${icon('lock')}</span>锁屏</button></div>
  <button class="run-fab" id="toggle">${icon('runnerBig')}<span>${session?'结束并保存':'开始跑步'}</span></button>
  <p id="gps-status" class="run-gps" role="status"></p>`;
  document.querySelector('#toggle').onclick=toggle;
  document.querySelector('#run-task-toggle').onclick=()=>document.querySelector('#run-details').classList.toggle('collapsed');
+ main.querySelectorAll('.run-side button').forEach(b=>b.onclick=()=>toast({route:'当前位置：重外两江校区 · 盛兴大道',sat:'卫星地图为示意地图',lock:'锁屏功能暂未开放'}[b.dataset.side]));
  document.querySelector('#manual').onsubmit=e=>{e.preventDefault();let f=new FormData(e.target);addRecord(f.get('date'),Number(f.get('km')),Number(f.get('minutes'))*60);e.target.reset();toast('已保存本地记录')};
  if(session)tick();
 }
@@ -178,6 +185,7 @@ function render(){
  let page=location.hash.slice(1)||'home';
  document.body.dataset.page=page;
  document.querySelectorAll('.nav a').forEach(a=>{if(a.dataset.page===(['home','run'].includes(page)?page:'me'))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ let meIco=document.querySelector('.nav a[data-page=me] span');if(meIco)meIco.innerHTML=icon(['home','run'].includes(page)?'user':'userSolid');
  if(page==='home')home();else if(page==='run')run();else if(page==='me')me();else if(page==='records'||page==='local')records(page==='local');else if(page==='settings')settings();else if(page==='appeal'||page==='exempt')requestPage(page);else if(page==='faq')faq();else if(page==='certificate')certificate();else{location.hash='home';return}
  window.scrollTo(0,0);
 }
